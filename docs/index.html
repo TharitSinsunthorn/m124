@@ -100,6 +100,7 @@ svg{display:block}
 .vertical .page:not(.ending){display:block;writing-mode:vertical-rl;overflow-x:auto;overflow-y:hidden}
 .vertical .page:not(.ending) .page-body{margin:0;width:auto;height:100%}
 .vertical .measure{writing-mode:vertical-rl;left:auto;right:0;bottom:0}
+.tcy{-webkit-text-combine:horizontal;text-combine-upright:all}
 .vertical .nav{flex-direction:row-reverse}
 .vertical #next svg{transform:scaleX(-1)}
 .vertical #prev svg{transform:none!important}
@@ -277,6 +278,18 @@ svg{display:block}
     if (text != null) e.textContent = text;
     return e;
   }
+  // A paragraph. In vertical writing, half-width digits are set upright:
+  // one or two digits share a cell (12 -> one square), longer numbers go digit by digit.
+  function para(text) {
+    var p = el('p');
+    if (!vertical) { p.textContent = text; return p; }
+    text.split(/(\d+)/).forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2 === 0) { p.appendChild(document.createTextNode(part)); return; }
+      (part.length <= 2 ? [part] : part.split('')).forEach(function (d) { p.appendChild(el('span', 'tcy', d)); });
+    });
+    return p;
+  }
   function paginate(force) {
     var size = stage.clientWidth + 'x' + stage.clientHeight;
     if (!stage.clientHeight || (!force && size === lastSize)) return;
@@ -287,7 +300,7 @@ svg{display:block}
     stage.appendChild(measure);
     var start = 0;
     paras.forEach(function (text, i) {
-      var p = el('p', '', text);
+      var p = para(text);
       measure.appendChild(p);
       if ((vertical ? measure.offsetWidth : measure.offsetHeight) > limit && measure.childNodes.length > 1) {
         measure.removeChild(p);
@@ -304,7 +317,7 @@ svg{display:block}
     groups.forEach(function (from, g) {
       var to = g + 1 < groups.length ? groups[g + 1] : paras.length;
       var page = el('div', 'page'), body = el('div', 'page-body');
-      for (var i = from; i < to; i++) body.appendChild(el('p', '', paras[i]));
+      for (var i = from; i < to; i++) body.appendChild(para(paras[i]));
       page.appendChild(body); stage.appendChild(page); pages.push(page);
     });
 
