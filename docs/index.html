@@ -89,12 +89,23 @@ svg{display:block}
   transition:opacity .45s ease,transform .45s ease,visibility 0s linear .45s}
 .page.active{opacity:1;visibility:visible;transform:none;transition-delay:0s}
 .page-body{margin:auto 0;width:100%}
-.page p,.measure p{margin:0 0 1.15em;font-size:var(--fs);line-height:var(--lh);white-space:pre-line;
+.page p,.measure p{margin:0;margin-block-end:1.15em;font-size:var(--fs);line-height:var(--lh);white-space:pre-line;
   overflow-wrap:anywhere;line-break:strict}
-.page p:last-child,.measure p:last-child{margin-bottom:0}
+.page p:last-child,.measure p:last-child{margin-block-end:0}
 .measure{position:absolute;left:0;right:0;top:0;visibility:hidden;pointer-events:none}
 :lang(ja) .page p,:lang(ja) .measure p{letter-spacing:.03em}
 
+/* vertical writing (tategaki): top to bottom, columns right to left */
+.vertical .page:not(.ending){display:block;writing-mode:vertical-rl;overflow-x:auto;overflow-y:hidden}
+.vertical .page:not(.ending) .page-body{margin:0;width:auto;height:100%}
+.vertical .measure{writing-mode:vertical-rl;left:auto;right:0;bottom:0}
+.vertical .nav{flex-direction:row-reverse}
+.vertical #next svg{transform:scaleX(-1)}
+.vertical #prev svg{transform:none!important}
+.mode{position:absolute;top:14px;right:16px;z-index:1;font-size:12px;letter-spacing:.12em;color:#8a765b;background:transparent;
+  border:1px solid #cdbb9c;border-radius:999px;padding:5px 11px;min-height:30px;transition:background .2s}
+.mode:hover{background:rgba(166,139,96,.12)}
+.mode[hidden]{display:none}
 .ending .page-body{text-align:center}
 .ending .big-orn{width:132px;margin:0 auto 28px;color:var(--gold)}
 .ending .closing{font-size:calc(var(--fs) * 1.08);margin:0 0 36px}
@@ -148,6 +159,7 @@ svg{display:block}
 
 <section class="screen book" id="book" aria-label="物語" inert>
   <div class="sheet" id="sheet">
+    <button class="mode" id="mode" type="button" hidden></button>
     <svg class="orn" viewBox="0 0 120 24" aria-hidden="true"><use href="#orn"/></svg>
     <div class="stage" id="stage" aria-live="polite"></div>
     <div class="nav">
@@ -167,6 +179,7 @@ svg{display:block}
   // ---- Things you may want to edit --------------------------------------
   var MESSAGE_FILE = 'message.enc'; // the encrypted story; made from message.txt by lock.py
   var LANG = 'ja';                  // 'ja', 'th' or 'en'; '' = detect from the message
+  var VERTICAL = true;              // Japanese only: start in vertical writing (the reader can switch)
   var CLOSING = '';                 // closing line on the last page; '' = use the last paragraph of the message if it is short
   var CLOSING_MAX = 80;             // "short" = at most this many characters
   // ------------------------------------------------------------------------
@@ -177,7 +190,7 @@ svg{display:block}
     en: { q: 'Lora:ital,wght@0,400;0,600;1,400', css: 'Lora,Georgia,"Times New Roman",serif', lh: 1.75 }
   };
   var TEXT = {
-    ja: { open: '物語をひらく', prev: '前のページ', next: '次のページ', cover: '表紙にもどる', cov: '表紙', story: '物語' },
+    ja: { open: '物語をひらく', prev: '前のページ', next: '次のページ', cover: '表紙にもどる', cov: '表紙', story: '物語', toV: '縦書き', toH: '横書き' },
     th: { open: 'เปิดอ่าน', prev: 'หน้าก่อนหน้า', next: 'หน้าถัดไป', cover: 'กลับไปหน้าปก', cov: 'หน้าปก', story: 'เรื่องราว' },
     en: { open: 'Open the story', prev: 'Previous page', next: 'Next page', cover: 'Back to the cover', cov: 'Cover', story: 'Story' }
   };
@@ -186,6 +199,7 @@ svg{display:block}
   var cover = $('cover'), book = $('book'), sheet = $('sheet'), stage = $('stage');
   var counter = $('counter'), prevBtn = $('prev'), nextBtn = $('next'), openBtn = $('open');
   var theme = document.querySelector('meta[name="theme-color"]');
+  var modeBtn = $('mode'), vertical = false;
   var lang = 'en', paras = [], closing = '', pages = [], firstPara = [], idx = 0, lastSize = '';
 
   // ---- cover image fade-in ----
@@ -214,6 +228,12 @@ svg{display:block}
     nextBtn.setAttribute('aria-label', t.next);
     cover.setAttribute('aria-label', t.cov);
     book.setAttribute('aria-label', t.story);
+    if (lang === 'ja') {
+      var saved = null;
+      try { saved = localStorage.getItem('story-vertical'); } catch (e) {}
+      setVertical(saved === null ? VERTICAL : saved === '1');
+      modeBtn.hidden = false;
+    }
     var link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = 'https://fonts.googleapis.com/css2?family=' + f.q + '&display=swap';
@@ -225,6 +245,18 @@ svg{display:block}
     };
     document.head.appendChild(link);
   }
+
+  // ---- vertical / horizontal writing ----
+  function setVertical(on) {
+    vertical = on;
+    book.classList.toggle('vertical', on);
+    modeBtn.textContent = on ? TEXT.ja.toH : TEXT.ja.toV;
+  }
+  modeBtn.addEventListener('click', function () {
+    setVertical(!vertical);
+    try { localStorage.setItem('story-vertical', vertical ? '1' : '0'); } catch (e) {}
+    paginate(true);
+  });
 
   // ---- message -> paragraphs ----
   function setMessage(text) {
@@ -248,14 +280,14 @@ svg{display:block}
     if (!stage.clientHeight || (!force && size === lastSize)) return;
     lastSize = size;
     var keep = firstPara[idx] || 0, wasEnd = pages.length && idx === pages.length - 1;
-    var limit = stage.clientHeight, groups = [], measure = el('div', 'measure');
+    var limit = vertical ? stage.clientWidth : stage.clientHeight, groups = [], measure = el('div', 'measure');
     stage.textContent = '';
     stage.appendChild(measure);
     var start = 0;
     paras.forEach(function (text, i) {
       var p = el('p', '', text);
       measure.appendChild(p);
-      if (measure.offsetHeight > limit && measure.childNodes.length > 1) {
+      if ((vertical ? measure.offsetWidth : measure.offsetHeight) > limit && measure.childNodes.length > 1) {
         measure.removeChild(p);
         groups.push(start);
         start = i;
@@ -304,13 +336,14 @@ svg{display:block}
     if (n >= pages.length || n === idx) return;
     var from = pages[idx], to = pages[n];
     to.style.transition = 'none';
+    if (vertical) dir = -dir;                       // pages advance to the left
     to.style.setProperty('--shift', (dir * 18) + 'px');
     void to.offsetWidth;
     to.style.transition = '';
     from.style.setProperty('--shift', (-dir * 18) + 'px');
     from.classList.remove('active');
     to.classList.add('active');
-    to.scrollTop = 0;
+    to.scrollTop = 0; to.scrollLeft = 0;
     idx = n;
     update();
   }
@@ -335,9 +368,10 @@ svg{display:block}
 
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.key === 'ArrowRight') { inBook() ? next() : showBook(); }
-    else if (e.key === 'ArrowLeft') { if (inBook()) prev(); }
-    else if (e.key === 'Escape') { if (inBook()) showCover(); }
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') { if (e.key === 'Escape' && inBook()) showCover(); return; }
+    var fwd = (e.key === 'ArrowRight') !== vertical;  // vertical: left arrow = next page
+    if (!inBook()) { if (fwd) showBook(); }
+    else if (fwd) next(); else prev();
   });
 
   var touch = null;
@@ -349,8 +383,9 @@ svg{display:block}
     var t = e.changedTouches[0], dx = t.clientX - touch.x, dy = t.clientY - touch.y;
     touch = null;
     if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    if (dx < 0) { inBook() ? next() : showBook(); }
-    else if (inBook()) prev();
+    var fwd = (dx < 0) !== vertical;                  // vertical: swipe right = next page
+    if (!inBook()) { if (fwd) showBook(); }
+    else if (fwd) next(); else prev();
   }, { passive: true });
 
   var timer;
