@@ -59,6 +59,7 @@ svg{display:block}
   color:#fff0d8;background:rgba(8,21,46,.3);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
   display:grid;place-items:center;transition:transform .2s,background .2s}
 .open svg{width:38%;height:38%}
+.cover.vertical .open svg{transform:scaleX(-1)}
 .open:hover{background:rgba(255,238,210,.16)}
 .open:active{transform:translate(-50%,-50%) scale(.94)}
 .open::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:1px solid rgba(255,238,210,.7);
@@ -144,7 +145,7 @@ svg{display:block}
 </svg>
 
 <main>
-<section class="screen cover active" id="cover" aria-label="表紙">
+<section class="screen cover active vertical" id="cover" aria-label="表紙">
   <div class="art">
     <picture>
       <source srcset="cover.webp" type="image/webp">
@@ -233,7 +234,7 @@ svg{display:block}
       try { saved = localStorage.getItem('story-vertical'); } catch (e) {}
       setVertical(saved === null ? VERTICAL : saved === '1');
       modeBtn.hidden = false;
-    }
+    } else setVertical(false);
     var link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = 'https://fonts.googleapis.com/css2?family=' + f.q + '&display=swap';
@@ -250,6 +251,7 @@ svg{display:block}
   function setVertical(on) {
     vertical = on;
     book.classList.toggle('vertical', on);
+    cover.classList.toggle('vertical', on);
     modeBtn.textContent = on ? TEXT.ja.toH : TEXT.ja.toV;
   }
   modeBtn.addEventListener('click', function () {
