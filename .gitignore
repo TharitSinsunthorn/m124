@@ -1,0 +1,14 @@
+# Private: the readable message, the key, and the QR code never go to GitHub
+/message.txt
+/.story-key
+/qr.png
+/qr.svg
+
+# Source artwork; the page uses cover.webp / cover.jpg
+docs/*.png
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/

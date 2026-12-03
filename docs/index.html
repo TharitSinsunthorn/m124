@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08152e">
+<meta name="robots" content="noindex">
+<title>最終章</title>
+<meta name="description" content="A little story, written for you.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="最終章">
+<meta property="og:description" content="A little story, written for you.">
+<meta property="og:url" content="https://tharitsinsunthorn.github.io/m124/">
+<meta property="og:image" content="https://tharitsinsunthorn.github.io/m124/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+:root{--navy:#08152e;--cream:#f8eedc;--ink:#4d4032;--gold:#a68b60;--line:#d7c5a7;
+  --font:Georgia,"Times New Roman",serif;--lh:1.8;--fs:clamp(17px,calc(15.5px + .5vw),20px)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#08152e}
+body{font-family:var(--font);color:var(--cream);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;padding:0}
+button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+svg{display:block}
+
+/* ---------- screens ---------- */
+.screen{position:fixed;inset:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility 0s linear .7s}
+.screen.active{opacity:1;visibility:visible;transition-delay:0s}
+
+/* ---------- cover ---------- */
+/* Background = tiny pre-blurred copy of the cover (inline), shown while loading and in any gaps. */
+:root{--vh:1vh}
+@supports (height:1svh){:root{--vh:1svh}}
+.cover{overflow:hidden;background:#08152e url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA4KCw0LCQ4NDA0QDw4RFiQXFhQUFiwgIRokNC43NjMuMjI6QVNGOj1OPjIySGJJTlZYXV5dOEVmbWVabFNbXVn/2wBDAQ8QEBYTFioXFypZOzI7WVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVlZWVn/wAARCAA8ACIDASIAAhEBAxEB/8QAGAAAAwEBAAAAAAAAAAAAAAAAAAECAwb/xAAaEAEBAQEBAQEAAAAAAAAAAAAAARESIQIx/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAEC/8QAFhEBAQEAAAAAAAAAAAAAAAAAABEB/9oADAMBAAIRAxEAPwDgBThVtrU5quKPn9bSzFYYcBtsCjM5NAiNaLMLaq0sVInaD5BSGNOxNZU9OVMjTnwE6DwAnU2+ghF/LTfGUVoK0JCq/9k=) center/cover no-repeat}
+/* Portrait artwork (9:16). Phones: fills the screen. Wide screens: centred, full height. */
+.art{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:9/16;
+  --w:min(max(100vw,calc(var(--vh) * 56.25)),112vw,calc(var(--vh) * 63));width:var(--w);
+  --bx:50%;--by:63.7%;--bs:clamp(52px,calc(var(--w) * .14),68px)}
+.art img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease;
+  -webkit-mask-image:var(--mask);mask-image:var(--mask);--mask:none}
+.art img.loaded{opacity:1}
+@media (max-aspect-ratio:50/100){
+  .art img{--mask:linear-gradient(to bottom,transparent 0,#000 6%,#000 94%,transparent 100%)}
+}
+@media (min-aspect-ratio:63/100){
+  .art img{--mask:linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%)}
+}
+.title{position:absolute;left:50%;top:42.8%;transform:translate(-50%,-50%);margin:0;white-space:nowrap;
+  font-family:var(--font);font-weight:600;font-size:clamp(26px,calc(var(--w) * .075),44px);line-height:1;
+  letter-spacing:.38em;text-indent:.38em;color:#fbeed8;
+  text-shadow:0 0 14px rgba(8,10,35,.9),0 0 28px rgba(255,226,180,.28)}
+.open{position:absolute;left:var(--bx);top:var(--by);width:var(--bs);aspect-ratio:1;
+  transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid rgba(255,238,210,.9);
+  color:#fff0d8;background:rgba(8,21,46,.3);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  display:grid;place-items:center;transition:transform .2s,background .2s}
+.open svg{width:38%;height:38%}
+.open:hover{background:rgba(255,238,210,.16)}
+.open:active{transform:translate(-50%,-50%) scale(.94)}
+.open::after{content:"";position:absolute;inset:-1.5px;border-radius:50%;border:1px solid rgba(255,238,210,.7);
+  animation:pulse 3.2s ease-out infinite;pointer-events:none}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}70%,100%{transform:scale(1.55);opacity:0}}
+
+/* twinkling stars: three static layers, only opacity is animated */
+.stars{position:absolute;inset:0;pointer-events:none}
+.stars i{position:absolute;inset:0;background-repeat:no-repeat;will-change:opacity;animation:twinkle 4.3s ease-in-out infinite alternate}
+.stars i:nth-child(2){animation-duration:5.9s;animation-delay:-2s}
+.stars i:nth-child(3){animation-duration:7.1s;animation-delay:-4s}
+@keyframes twinkle{from{opacity:.15}to{opacity:.95}}
+.art .stars i:nth-child(1){background-image:radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%);background-position:62% 5%,70% 26%,88% 30%,95% 8%,58% 24%,80% 38%,92% 42%,72% 44%,26% 44%,97% 25%;background-size:5px 5px,3px 3px,3px 3px,3px 3px,5px 5px,3px 3px,3px 3px,3px 3px,5px 5px,3px 3px}
+.art .stars i:nth-child(2){background-image:radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%);background-position:66% 10%,60% 17%,84% 27%,94% 35%,76% 33%,70% 40%,86% 45%,28% 42%,98% 15%,63% 14%;background-size:5px 5px,3px 3px,3px 3px,3px 3px,5px 5px,3px 3px,3px 3px,3px 3px,5px 5px,3px 3px}
+.art .stars i:nth-child(3){background-image:radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%),radial-gradient(circle,rgba(255,246,226,.95) 0,rgba(255,246,226,.45) 38%,transparent 70%);background-position:72% 6%,64% 22%,90% 26%,78% 29%,95% 39%,82% 42%,74% 37%,68% 30%,92% 3%,60% 12%;background-size:5px 5px,3px 3px,3px 3px,3px 3px,5px 5px,3px 3px,3px 3px,3px 3px,5px 5px,3px 3px}
+
+/* ---------- book ---------- */
+.book{color:var(--ink);background:radial-gradient(ellipse at top,#fffaf0,#f0e4ce);display:flex;
+  padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.sheet{position:relative;margin:auto;width:min(680px,100%);height:100%;max-height:860px;border:1px solid var(--line);
+  display:flex;flex-direction:column;padding:clamp(24px,5vw,44px) clamp(24px,7vw,64px) 16px}
+.sheet::before{content:"";position:absolute;inset:6px;border:1px solid rgba(215,197,167,.5);pointer-events:none}
+.orn{flex:none;color:var(--gold);margin:0 auto clamp(12px,3vh,26px);width:84px;transition:opacity .45s}
+.sheet.at-end .orn{opacity:0}
+.stage{position:relative;flex:1;min-height:0}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;overflow-y:auto;
+  opacity:0;visibility:hidden;transform:translateX(var(--shift,0));
+  transition:opacity .45s ease,transform .45s ease,visibility 0s linear .45s}
+.page.active{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.page-body{margin:auto 0;width:100%}
+.page p,.measure p{margin:0 0 1.15em;font-size:var(--fs);line-height:var(--lh);white-space:pre-line;
+  overflow-wrap:anywhere;line-break:strict}
+.page p:last-child,.measure p:last-child{margin-bottom:0}
+.measure{position:absolute;left:0;right:0;top:0;visibility:hidden;pointer-events:none}
+:lang(ja) .page p,:lang(ja) .measure p{letter-spacing:.03em}
+
+.ending .page-body{text-align:center}
+.ending .big-orn{width:132px;margin:0 auto 28px;color:var(--gold)}
+.ending .closing{font-size:calc(var(--fs) * 1.08);margin:0 0 36px}
+.ending .closing:empty{display:none}
+.to-cover{font-size:16px;color:#7a6548;background:transparent;border:1px solid #b9a585;border-radius:999px;
+  padding:11px 26px;letter-spacing:.06em;transition:background .2s}
+.to-cover:hover{background:rgba(166,139,96,.12)}
+
+.nav{flex:none;display:flex;align-items:center;justify-content:center;gap:22px;padding-top:12px;position:relative}
+.nav button{width:44px;height:44px;border-radius:50%;border:1px solid #b9a585;background:transparent;color:#8a765b;
+  display:grid;place-items:center;transition:background .2s,transform .2s,opacity .3s}
+.nav button svg{width:16px;height:16px}
+.nav button:hover{background:rgba(166,139,96,.12)}
+.nav button:active{transform:scale(.94)}
+.nav button[hidden]{display:grid;visibility:hidden}
+.counter{min-width:4.5em;text-align:center;font-size:13px;letter-spacing:.22em;color:#9a866b;font-variant-numeric:tabular-nums}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .page{--shift:0!important}
+  .stars i{opacity:.6}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="orn" viewBox="0 0 120 24">
+    <g fill="currentColor">
+      <path d="M22 5q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7z"/>
+      <path d="M98 5q0 7 7 7-7 0-7 7 0-7-7-7 7 0 7-7z"/>
+      <path d="M62.5 3a9 9 0 1 0 6.9 14.6A7.4 7.4 0 0 1 62.5 3z"/>
+    </g>
+    <g stroke="currentColor" stroke-width=".8" opacity=".6"><path d="M34 12h14M72 12h14"/></g>
+  </symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="M8.5 3.500 17 12l-8.5 8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<main>
+<section class="screen cover active" id="cover" aria-label="表紙">
+  <div class="art">
+    <picture>
+      <source srcset="cover.webp" type="image/webp">
+      <img id="cover-img" src="cover.jpg" width="941" height="1672" decoding="async" fetchpriority="high"
+           alt="満月と紅葉の夜、川辺にならんで座るふたり">
+    </picture>
+    <div class="stars" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1 class="title">最終章</h1>
+    <button class="open" id="open" type="button" aria-label="物語をひらく"><svg aria-hidden="true"><use href="#chev"/></svg></button>
+  </div>
+</section>
+
+<section class="screen book" id="book" aria-label="物語" inert>
+  <div class="sheet" id="sheet">
+    <svg class="orn" viewBox="0 0 120 24" aria-hidden="true"><use href="#orn"/></svg>
+    <div class="stage" id="stage" aria-live="polite"></div>
+    <div class="nav">
+      <button id="prev" type="button" aria-label="前のページ"><svg aria-hidden="true" style="transform:scaleX(-1)"><use href="#chev"/></svg></button>
+      <span class="counter" id="counter"></span>
+      <button id="next" type="button" aria-label="次のページ"><svg aria-hidden="true"><use href="#chev"/></svg></button>
+    </div>
+  </div>
+</section>
+</main>
+<noscript><p style="position:fixed;inset:auto 0 12px;text-align:center;color:#f8eedc">Please enable JavaScript to read the story.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---- Things you may want to edit --------------------------------------
+  var MESSAGE_FILE = 'message.enc'; // the encrypted story; made from message.txt by lock.py
+  var LANG = 'ja';                  // 'ja', 'th' or 'en'; '' = detect from the message
+  var CLOSING = '';                 // closing line on the last page; '' = use the last paragraph of the message if it is short
+  var CLOSING_MAX = 80;             // "short" = at most this many characters
+  // ------------------------------------------------------------------------
+
+  var FONTS = {
+    ja: { q: 'Noto+Serif+JP:wght@400;600', css: '"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif', lh: 2 },
+    th: { q: 'Noto+Serif+Thai:wght@400;600', css: '"Noto Serif Thai","Thonburi",serif', lh: 1.95 },
+    en: { q: 'Lora:ital,wght@0,400;0,600;1,400', css: 'Lora,Georgia,"Times New Roman",serif', lh: 1.75 }
+  };
+  var TEXT = {
+    ja: { open: '物語をひらく', prev: '前のページ', next: '次のページ', cover: '表紙にもどる', cov: '表紙', story: '物語' },
+    th: { open: 'เปิดอ่าน', prev: 'หน้าก่อนหน้า', next: 'หน้าถัดไป', cover: 'กลับไปหน้าปก', cov: 'หน้าปก', story: 'เรื่องราว' },
+    en: { open: 'Open the story', prev: 'Previous page', next: 'Next page', cover: 'Back to the cover', cov: 'Cover', story: 'Story' }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cover = $('cover'), book = $('book'), sheet = $('sheet'), stage = $('stage');
+  var counter = $('counter'), prevBtn = $('prev'), nextBtn = $('next'), openBtn = $('open');
+  var theme = document.querySelector('meta[name="theme-color"]');
+  var lang = 'en', paras = [], closing = '', pages = [], firstPara = [], idx = 0, lastSize = '';
+
+  // ---- cover image fade-in ----
+  var img = $('cover-img');
+  function shown() { img.classList.add('loaded'); }
+  if (img.complete) shown(); else { img.addEventListener('load', shown); img.addEventListener('error', shown); }
+
+  // ---- language + font ----
+  function count(text, re) { var m = text.match(re); return m ? m.length : 0; }
+  function detectLang(text) {
+    var kana = count(text, /[぀-ヿ]/g), han = count(text, /[一-鿿]/g);
+    var thai = count(text, /[฀-๿]/g), latin = count(text, /[A-Za-z]/g);
+    var ja = kana ? (kana + han) * 2 : han * 2, th = thai * 1.5;
+    if (ja > th && ja > latin) return 'ja';
+    if (th > latin) return 'th';
+    return 'en';
+  }
+  function applyLang(text) {
+    lang = FONTS[LANG] ? LANG : detectLang(text);
+    var f = FONTS[lang], t = TEXT[lang], root = document.documentElement;
+    root.lang = lang;
+    root.style.setProperty('--font', f.css);
+    root.style.setProperty('--lh', f.lh);
+    openBtn.setAttribute('aria-label', t.open);
+    prevBtn.setAttribute('aria-label', t.prev);
+    nextBtn.setAttribute('aria-label', t.next);
+    cover.setAttribute('aria-label', t.cov);
+    book.setAttribute('aria-label', t.story);
+    var link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = 'https://fonts.googleapis.com/css2?family=' + f.q + '&display=swap';
+    link.onload = function () {
+      if (!document.fonts || !document.fonts.load) return;
+      var family = f.css.split(',')[0];
+      Promise.all([document.fonts.load('400 18px ' + family, text), document.fonts.ready])
+        .then(function () { paginate(true); }, function () {});
+    };
+    document.head.appendChild(link);
+  }
+
+  // ---- message -> paragraphs ----
+  function setMessage(text) {
+    text = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n').replace(/[ \t]+$/gm, '').trim();
+    paras = text ? text.split(/\n{2,}/) : [];
+    closing = CLOSING;
+    if (!closing && paras.length > 1 && paras[paras.length - 1].length <= CLOSING_MAX) closing = paras.pop();
+    applyLang(text);
+    paginate(true);
+  }
+
+  // ---- paragraphs -> pages (measured, so it fits the real screen; a paragraph is never split) ----
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function paginate(force) {
+    var size = stage.clientWidth + 'x' + stage.clientHeight;
+    if (!stage.clientHeight || (!force && size === lastSize)) return;
+    lastSize = size;
+    var keep = firstPara[idx] || 0, wasEnd = pages.length && idx === pages.length - 1;
+    var limit = stage.clientHeight, groups = [], measure = el('div', 'measure');
+    stage.textContent = '';
+    stage.appendChild(measure);
+    var start = 0;
+    paras.forEach(function (text, i) {
+      var p = el('p', '', text);
+      measure.appendChild(p);
+      if (measure.offsetHeight > limit && measure.childNodes.length > 1) {
+        measure.removeChild(p);
+        groups.push(start);
+        start = i;
+        measure.textContent = '';
+        measure.appendChild(p);
+      }
+    });
+    if (paras.length) groups.push(start);
+    stage.removeChild(measure);
+
+    pages = []; firstPara = groups.slice();
+    groups.forEach(function (from, g) {
+      var to = g + 1 < groups.length ? groups[g + 1] : paras.length;
+      var page = el('div', 'page'), body = el('div', 'page-body');
+      for (var i = from; i < to; i++) body.appendChild(el('p', '', paras[i]));
+      page.appendChild(body); stage.appendChild(page); pages.push(page);
+    });
+
+    // last page: soft ending
+    var end = el('div', 'page ending'), eb = el('div', 'page-body');
+    eb.innerHTML = '<svg class="big-orn" viewBox="0 0 120 24" aria-hidden="true"><use href="#orn"/></svg>';
+    eb.appendChild(el('p', 'closing', closing));
+    var back = el('button', 'to-cover', TEXT[lang].cover);
+    back.type = 'button';
+    back.addEventListener('click', showCover);
+    eb.appendChild(back); end.appendChild(eb); stage.appendChild(end); pages.push(end);
+    firstPara.push(paras.length);
+
+    var n = 0;
+    if (wasEnd) n = pages.length - 1;
+    else for (var k = 0; k < groups.length; k++) if (groups[k] <= keep) n = k;
+    idx = n;
+    pages[idx].classList.add('active');
+    update();
+  }
+
+  // ---- navigation ----
+  function update() {
+    var last = idx === pages.length - 1;
+    counter.textContent = (idx + 1) + ' / ' + pages.length;
+    nextBtn.hidden = last;
+    sheet.classList.toggle('at-end', last);
+  }
+  function go(n, dir) {
+    if (n < 0) return showCover();
+    if (n >= pages.length || n === idx) return;
+    var from = pages[idx], to = pages[n];
+    to.style.transition = 'none';
+    to.style.setProperty('--shift', (dir * 18) + 'px');
+    void to.offsetWidth;
+    to.style.transition = '';
+    from.style.setProperty('--shift', (-dir * 18) + 'px');
+    from.classList.remove('active');
+    to.classList.add('active');
+    to.scrollTop = 0;
+    idx = n;
+    update();
+  }
+  function next() { go(idx + 1, 1); }
+  function prev() { go(idx - 1, -1); }
+  function inBook() { return book.classList.contains('active'); }
+  function swap(show, hide, color) {
+    hide.classList.remove('active'); hide.setAttribute('inert', '');
+    show.classList.add('active'); show.removeAttribute('inert');
+    theme.setAttribute('content', color);
+  }
+  function showBook() {
+    swap(book, cover, '#f8eedc');
+    paginate(false);
+    if (idx !== 0 && pages.length) { pages[idx].classList.remove('active'); idx = 0; pages[0].classList.add('active'); update(); }
+  }
+  function showCover() { swap(cover, book, '#08152e'); }
+
+  openBtn.addEventListener('click', showBook);
+  nextBtn.addEventListener('click', next);
+  prevBtn.addEventListener('click', prev);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'ArrowRight') { inBook() ? next() : showBook(); }
+    else if (e.key === 'ArrowLeft') { if (inBook()) prev(); }
+    else if (e.key === 'Escape') { if (inBook()) showCover(); }
+  });
+
+  var touch = null;
+  document.addEventListener('touchstart', function (e) {
+    touch = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (!touch) return;
+    var t = e.changedTouches[0], dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) { inBook() ? next() : showBook(); }
+    else if (inBook()) prev();
+  }, { passive: true });
+
+  var timer;
+  window.addEventListener('resize', function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (inBook()) paginate(false); }, 150);
+  });
+
+  // ---- load the message (encrypted; the key comes from the link, after #k=) ----
+  var LOCKED = { ja: 'このページは、QRコードからひらいてください。', th: 'กรุณาเปิดหน้านี้จาก QR code', en: 'Please open this page from the QR code.' };
+  function bytes(b64) {
+    var s = atob(b64.replace(/-/g, '+').replace(/_/g, '/')), a = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i);
+    return a;
+  }
+  function locked() { setMessage(LOCKED[LANG] || LOCKED.en); }
+  var m = /[#&]k=([\w-]+)/.exec(location.hash);
+  if (!m || !window.crypto || !crypto.subtle) locked();
+  else fetch(MESSAGE_FILE, { cache: 'no-cache' })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function (b64) {
+      var data = bytes(b64.trim());
+      return crypto.subtle.importKey('raw', bytes(m[1]), 'AES-GCM', false, ['decrypt'])
+        .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: data.subarray(0, 12) }, key, data.subarray(12)); });
+    })
+    .then(function (buf) { setMessage(new TextDecoder().decode(buf)); })
+    .catch(locked);
+})();
+</script>
+</body>
+</html>
